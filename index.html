@@ -127,7 +127,7 @@
           <button type="button" onclick="changeCalMonth(-1)" class="w-7 h-7 rounded-lg bg-[#FAF7F5] border border-[#E6D2D5] flex items-center justify-center text-[#6E424A]">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
           </button>
-          <span id="cal-month-label" class="text-xs font-bold text-[#4A3B3E] min-w-[70px] text-center">2026年11月</span>
+          <span id="cal-month-label" class="text-xs font-bold text-[#4A3B3E] min-w-[70px] text-center">2026年12月</span>
           <button type="button" onclick="changeCalMonth(1)" class="w-7 h-7 rounded-lg bg-[#FAF7F5] border border-[#E6D2D5] flex items-center justify-center text-[#6E424A]">
             <i data-lucide="chevron-right" class="w-4 h-4"></i>
           </button>
@@ -168,7 +168,7 @@
       <div class="soft-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-[#F3E4E6] pb-2 gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="selected-date-title" class="text-sm font-bold text-[#6E424A] truncate">2026-11-30 明細</span>
+            <span id="selected-date-title" class="text-sm font-bold text-[#6E424A] truncate">2026-12-05 明細</span>
             <span id="selected-date-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#F3E4E6] text-[#8C5861] shrink-0">0 筆</span>
           </div>
           <button type="button" onclick="goAddOnSelectedDate()" class="text-xs font-medium text-[#8C5861] flex items-center gap-1 bg-[#F3E4E6] px-2.5 py-1 rounded-full shrink-0">
@@ -303,7 +303,7 @@
         </form>
       </div>
 
-      <!-- 類別、成員與資料備份管理（右上角愛心可直接跳轉並展開此區塊） -->
+      <!-- 類別、成員與資料備份管理（輕點標籤可改字、長按可排序、點 × 可刪除） -->
       <div id="manage-settings-card" class="soft-card rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-bold text-[#6E424A] flex items-center gap-1.5">
@@ -315,7 +315,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-[11px] font-bold expense-text">支出與預算類別</p>
-              <span class="text-[10px] text-[#9A888B]">長按可排序 · 點 × 刪除</span>
+              <span class="text-[10px] text-[#9A888B]">輕點改字 · 長按排序 · 點 × 刪除</span>
             </div>
             <div id="manage-expense-tags" class="flex flex-wrap gap-1.5 mb-2"></div>
             <div class="flex gap-1.5 items-center">
@@ -326,7 +326,7 @@
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <p class="text-[11px] font-bold income-text">收入類別</p>
-              <span class="text-[10px] text-[#9A888B]">長按可排序 · 點 × 刪除</span>
+              <span class="text-[10px] text-[#9A888B]">輕點改字 · 長按排序 · 點 × 刪除</span>
             </div>
             <div id="manage-income-tags" class="flex flex-wrap gap-1.5 mb-2"></div>
             <div class="flex gap-1.5 items-center">
@@ -335,7 +335,10 @@
             </div>
           </div>
           <div>
-            <p class="text-[11px] font-bold text-[#8C5861] mb-1.5">成員標籤</p>
+            <div class="flex items-center justify-between mb-1.5">
+              <p class="text-[11px] font-bold text-[#8C5861]">成員標籤</p>
+              <span class="text-[10px] text-[#9A888B]">輕點改字 · 點 × 刪除</span>
+            </div>
             <div id="manage-member-tags" class="flex flex-wrap gap-1.5 mb-2"></div>
             <div class="flex gap-1.5">
               <input type="text" id="new-member-item" placeholder="新增成員..." class="flex-1 min-w-0 input-soft rounded-xl px-3 py-1.5 text-xs" />
@@ -615,6 +618,28 @@
     </div>
   </div>
 
+  <!-- ==================== 彈窗：修改類別 / 成員名稱 ==================== -->
+  <div id="modal-rename-tag" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E6D2D5] rounded-3xl w-full max-w-xs p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 id="rename-tag-title" class="text-sm font-bold text-[#6E424A]">修改名稱</h3>
+        <button type="button" onclick="closeModal('modal-rename-tag')" class="text-[#9A888B]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="rename-tag-type" />
+      <input type="hidden" id="rename-tag-index" />
+      <input type="hidden" id="rename-tag-old-val" />
+      <div class="space-y-2">
+        <label class="block text-[11px] text-[#9A888B]">輸入新名稱（支援輸入表情符號貼圖）</label>
+        <input type="text" id="rename-tag-input" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveTagRename(); }" class="w-full input-soft rounded-xl px-3 py-2.5 text-sm font-medium" />
+        <p class="text-[10px] text-[#9A888B] leading-relaxed">儲存後，既有的歷史明細與預算項目也會自動同步更新為此名稱 ♡</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeModal('modal-rename-tag')" class="flex-1 rose-btn py-2 rounded-xl text-xs font-semibold">取消</button>
+        <button type="button" onclick="saveTagRename()" class="flex-1 rose-primary-btn py-2 rounded-xl text-xs font-bold">儲存修改</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== 彈窗：編輯單筆明細 ==================== -->
   <div id="modal-edit-tx" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white border border-[#E6D2D5] rounded-3xl w-full max-w-sm p-5 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -731,7 +756,6 @@
 
     // 依據手機銀行 App Icon 截圖繪製精緻圓角方標圖示
     function getBankBadge(name) {
-      // 現金：暖黃錢包圖標
       if (name.includes('現金')) {
         return {
           bg: '#FEF08A',
@@ -740,7 +764,6 @@
           html: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M21 7H5a2 2 0 0 1-2-2c0-1.1.9-2 2-2h14v2H5v.01h16V7zm1 2v10a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V6a3 3 0 0 0 3 3h17zm-4 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>`
         };
       }
-      // 安泰分期卡：天藍信用卡圖標
       if (name.includes('安泰分期')) {
         return {
           bg: '#38BDF8',
@@ -749,7 +772,6 @@
           html: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="7" y1="15" x2="11" y2="15"/></svg>`
         };
       }
-      // 安泰銀行：深紅底白字 EnTie Bank + 底部白條
       if (name.includes('安泰')) {
         return {
           bg: '#B91C1C',
@@ -758,7 +780,6 @@
           html: `<div class="flex flex-col items-center justify-center leading-none"><span class="text-[7.5px] font-bold tracking-tight">EnTie</span><span class="text-[7px] font-semibold tracking-tight">Bank</span><span class="w-5 h-[2px] bg-white mt-0.5 rounded-full"></span></div>`
         };
       }
-      // 國泰世華 / 國泰卡片：白底綠葉幾何樹 (CUBE)
       if (name.includes('國泰')) {
         return {
           bg: '#FFFFFF',
@@ -767,7 +788,6 @@
           html: `<svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M12 3.5L6.5 6.8v3.2L12 6.7l5.5 3.3V6.8L12 3.5zm0 4.8L6.5 11.6v3.2L12 11.5l5.5 3.3v-3.2L12 8.3zm0 4.8l-3.8 2.3v2.4L12 15.5l3.8 2.3v-2.4L12 13.1z" fill="#16A34A"/></svg>`
         };
       }
-      // 連線 2.3% 我的：橘底白色長條圖
       if (name.includes('2.3%')) {
         return {
           bg: '#FDBA74',
@@ -776,7 +796,6 @@
           html: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="13" width="3.5" height="7" rx="1"/><rect x="10.25" y="9" width="3.5" height="11" rx="1"/><rect x="16.5" y="4" width="3.5" height="16" rx="1"/></svg>`
         };
       }
-      // 連線 1.5% 口袋帳戶：青綠底粉色存錢筒
       if (name.includes('口袋')) {
         return {
           bg: '#2DD4BF',
@@ -785,7 +804,6 @@
           html: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M19 10c0-3.3-3.1-6-7-6-2.8 0-5.2 1.4-6.3 3.5H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h1.3c.5 1.1 1.3 2 2.2 2.6V18a1 1 0 0 0 1 1h1.5a1 1 0 0 0 1-1v-1h2v1a1 1 0 0 0 1 1H16a1 1 0 0 0 1-1v-2.9c1.2-1.1 2-2.6 2-4.1zm-9.5-1.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg>`
         };
       }
-      // 連線銀行 / 信貸：白底綠＋藍雙圓弧交疊 (LINE Bank)
       if (name.includes('連線') || name.includes('信貸')) {
         return {
           bg: '#FFFFFF',
@@ -794,7 +812,6 @@
           html: `<svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M7 5.5h6.5a3.5 3.5 0 0 1 0 7H7v-7z" fill="#22C55E"/><path d="M7 10.5h7.5a3.5 3.5 0 0 1 0 7H7v-7z" fill="#2563EB" fill-opacity="0.92"/></svg>`
         };
       }
-      // 台新證券：深紅底雙 S + 台新證券小字
       if (name.includes('台新證券')) {
         return {
           bg: '#C8102E',
@@ -803,7 +820,6 @@
           html: `<div class="flex flex-col items-center justify-center"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H8"/><path d="M12 4v16" stroke-opacity="0.5"/></svg><span class="text-[5.5px] font-bold leading-none mt-0.5">台新證券</span></div>`
         };
       }
-      // 台新活存 / 美元定存：紅底白色雙 S 幾何標誌
       if (name.includes('台新') || name.includes('美元定存')) {
         return {
           bg: '#E11D48',
@@ -812,7 +828,6 @@
           html: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M16.5 6.5H9.5a2.8 2.8 0 0 0 0 5.6h5a2.8 2.8 0 0 1 0 5.6H7.5"/><path d="M12 4v16" stroke-opacity="0.55"/></svg>`
         };
       }
-      // 新光銀行 / 新光基金：粉紅漸層白橢圓光環＋「光」字
       if (name.includes('新光')) {
         return {
           bg: 'linear-gradient(135deg, #F43F5E 0%, #DB2777 100%)',
@@ -821,7 +836,6 @@
           html: `<div class="relative w-7 h-4 rounded-full border-[1.8px] border-white flex items-center justify-center -rotate-12"><span class="text-[10px] font-extrabold rotate-12 leading-none">光</span></div>`
         };
       }
-      // 中國信託：白底可愛貓頭鷹＋右下角紅色 We are family 徽章
       if (name.includes('中信')) {
         return {
           bg: '#F0FDFA',
@@ -830,7 +844,6 @@
           html: `<div class="relative w-full h-full flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="#E2E8F0"/><circle cx="9.5" cy="11" r="2.2" fill="#FFFFFF"/><circle cx="14.5" cy="11" r="2.2" fill="#FFFFFF"/><circle cx="9.5" cy="11" r="1" fill="#1E293B"/><circle cx="14.5" cy="11" r="1" fill="#1E293B"/><polygon points="12,12.5 11,14 13,14" fill="#F59E0B"/></svg><span class="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-[#DC2626] text-[4.5px] text-white font-bold flex items-center justify-center leading-none">中信</span></div>`
         };
       }
-      // 街口支付：亮紅底白字「街」
       if (name.includes('街口')) {
         return {
           bg: '#DC2626',
@@ -839,7 +852,6 @@
           html: `<span class="text-sm font-extrabold">街</span>`
         };
       }
-      // LINE Pay / iPASS MONEY
       if (name.includes('LINE Pay') || name.includes('iPASS')) {
         return {
           bg: '#22C55E',
@@ -848,7 +860,6 @@
           html: `<span class="text-[7px] font-extrabold leading-[1.05] text-center block">iPASS<br>MONEY</span>`
         };
       }
-      // 星展 Card+：深黑底卡夾＋紅白卡片標誌
       if (name.includes('星展')) {
         return {
           bg: '#18181B',
@@ -857,7 +868,6 @@
           html: `<div class="flex flex-col items-center justify-center"><div class="w-5 h-3 bg-white rounded-[2px] flex items-center px-0.5"><span class="w-1.5 h-1.5 bg-[#DC2626] rounded-[1px]"></span></div><span class="text-[5.5px] text-zinc-300 font-bold mt-0.5 leading-none">TW</span></div>`
         };
       }
-      // 蝦皮晚點付：橘紅購物袋 S
       if (name.includes('蝦皮')) {
         return {
           bg: '#F97316',
@@ -875,7 +885,6 @@
       '#6366F1', '#14B8A6', '#F97316'
     ];
 
-    // 預設資料結構（僅在全新裝置無任何歷史資料時啟用）
     const defaultData = {
       accounts: [
         { id: 'cash_1', group: 'bank', name: '現金', balance: 0 },
@@ -937,7 +946,7 @@
       }
     };
 
-    // 無損資料載入與跨版本自動遷移（完整保留既有帳目、餘額、類別與預算規劃）
+    // 無損資料載入與跨版本自動遷移
     function loadAppDataSafely() {
       let loaded = null;
       for (const key of LEGACY_KEYS) {
@@ -951,7 +960,7 @@
             }
           }
         } catch (err) {
-          // 忽略損壞的舊鍵繼續往下偵測
+          // 忽略損壞的舊鍵
         }
       }
 
@@ -959,7 +968,6 @@
         return JSON.parse(JSON.stringify(defaultData));
       }
 
-      // 補齊可能缺少的欄位，絕不覆蓋既有的帳目與餘額
       const safeData = {
         accounts: loaded.accounts,
         expenseCategories: Array.isArray(loaded.expenseCategories) && loaded.expenseCategories.length > 0
@@ -983,12 +991,10 @@
         }
       };
 
-      // 將舊版獨立的 cash 帳戶無損歸入 bank（保留原本 id 與 balance，歷史明細 100% 對應）
       safeData.accounts.forEach(acc => {
         if (acc.group === 'cash') acc.group = 'bank';
       });
 
-      // 同步寫回主儲存鍵確保後續一致性
       localStorage.setItem(STORAGE_KEY, JSON.stringify(safeData));
       return safeData;
     }
@@ -1012,6 +1018,57 @@
       return '$' + Math.round(Number(num) || 0).toLocaleString('en-US');
     }
 
+    // ==================== 統一帳戶餘額正向套用與反向回推函式 ====================
+    function applyTxBalanceEffect(tx) {
+      const amt = Number(tx.amount) || 0;
+      if (amt <= 0) return;
+
+      if (tx.type === 'transfer') {
+        const fromAcc = appData.accounts.find(a => a.id === tx.fromAccountId);
+        const toAcc = appData.accounts.find(a => a.id === tx.toAccountId);
+        if (fromAcc) {
+          fromAcc.balance = (Number(fromAcc.balance) || 0) + (fromAcc.group === 'debt' ? amt : -amt);
+        }
+        if (toAcc) {
+          toAcc.balance = (Number(toAcc.balance) || 0) + (toAcc.group === 'debt' ? -amt : amt);
+        }
+      } else {
+        const acc = appData.accounts.find(a => a.id === tx.accountId);
+        if (acc) {
+          if (tx.type === 'expense') {
+            acc.balance = (Number(acc.balance) || 0) + (acc.group === 'debt' ? amt : -amt);
+          } else if (tx.type === 'income') {
+            acc.balance = (Number(acc.balance) || 0) + (acc.group === 'debt' ? -amt : amt);
+          }
+        }
+      }
+    }
+
+    function revertTxBalanceEffect(tx) {
+      const amt = Number(tx.amount) || 0;
+      if (amt <= 0) return;
+
+      if (tx.type === 'transfer') {
+        const fromAcc = appData.accounts.find(a => a.id === tx.fromAccountId);
+        const toAcc = appData.accounts.find(a => a.id === tx.toAccountId);
+        if (fromAcc) {
+          fromAcc.balance = (Number(fromAcc.balance) || 0) - (fromAcc.group === 'debt' ? amt : -amt);
+        }
+        if (toAcc) {
+          toAcc.balance = (Number(toAcc.balance) || 0) - (toAcc.group === 'debt' ? -amt : amt);
+        }
+      } else {
+        const acc = appData.accounts.find(a => a.id === tx.accountId);
+        if (acc) {
+          if (tx.type === 'expense') {
+            acc.balance = (Number(acc.balance) || 0) - (acc.group === 'debt' ? amt : -amt);
+          } else if (tx.type === 'income') {
+            acc.balance = (Number(acc.balance) || 0) - (acc.group === 'debt' ? -amt : amt);
+          }
+        }
+      }
+    }
+
     // ==================== 通用手機長按拖曳排序器 ====================
     let isDraggingItem = false;
 
@@ -1029,7 +1086,7 @@
           clearTimeout(pressTimer);
           if (dragging) {
             dragging = false;
-            isDraggingItem = false;
+            setTimeout(() => { isDraggingItem = false; }, 50);
             item.classList.remove('is-dragging');
             item.style.transform = '';
             const updatedItems = Array.from(container.querySelectorAll('.sortable-item'));
@@ -1381,10 +1438,8 @@
         const newToId = document.getElementById('edit-tx-to-account').value;
         if (newFromId === newToId) return showToast('轉出與轉入帳戶不能相同！');
 
-        // 1. 回推舊紀錄對帳戶的影響
         revertTxBalanceEffect(oldTx);
 
-        // 2. 套用新轉帳紀錄
         const updatedTx = {
           id: oldTx.id,
           type: 'transfer',
@@ -1411,10 +1466,8 @@
         const customMem = document.getElementById('edit-tx-member-custom').value.trim();
         if (newMember.includes('自填') && customMem) newMember = customMem;
 
-        // 1. 回推舊紀錄對帳戶的影響
         revertTxBalanceEffect(oldTx);
 
-        // 2. 套用新收支紀錄
         const updatedTx = {
           id: oldTx.id,
           type: currentEditTxType,
@@ -1437,44 +1490,6 @@
       showToast('明細已更新 ♡');
     }
 
-    function revertTxBalanceEffect(tx) {
-      const amt = Number(tx.amount) || 0;
-      if (tx.type === 'transfer') {
-        const fromAcc = appData.accounts.find(a => a.id === tx.fromAccountId);
-        const toAcc = appData.accounts.find(a => a.id === tx.toAccountId);
-        if (fromAcc) fromAcc.balance = fromAcc.group === 'debt' ? Math.max(0, fromAcc.balance - amt) : fromAcc.balance + amt;
-        if (toAcc) toAcc.balance = toAcc.group === 'debt' ? toAcc.balance + amt : toAcc.balance - amt;
-      } else {
-        const acc = appData.accounts.find(a => a.id === tx.accountId);
-        if (acc) {
-          if (tx.type === 'expense') {
-            acc.balance = acc.group === 'debt' ? Math.max(0, acc.balance - amt) : acc.balance + amt;
-          } else {
-            acc.balance = acc.group === 'debt' ? acc.balance + amt : acc.balance - amt;
-          }
-        }
-      }
-    }
-
-    function applyTxBalanceEffect(tx) {
-      const amt = Number(tx.amount) || 0;
-      if (tx.type === 'transfer') {
-        const fromAcc = appData.accounts.find(a => a.id === tx.fromAccountId);
-        const toAcc = appData.accounts.find(a => a.id === tx.toAccountId);
-        if (fromAcc) fromAcc.balance = fromAcc.group === 'debt' ? fromAcc.balance + amt : fromAcc.balance - amt;
-        if (toAcc) toAcc.balance = toAcc.group === 'debt' ? Math.max(0, toAcc.balance - amt) : toAcc.balance + amt;
-      } else {
-        const acc = appData.accounts.find(a => a.id === tx.accountId);
-        if (acc) {
-          if (tx.type === 'expense') {
-            acc.balance = acc.group === 'debt' ? acc.balance + amt : acc.balance - amt;
-          } else {
-            acc.balance = acc.group === 'debt' ? Math.max(0, acc.balance - amt) : acc.balance + amt;
-          }
-        }
-      }
-    }
-
     function deleteFromEditModal() {
       const id = document.getElementById('edit-tx-id').value;
       closeModal('modal-edit-tx');
@@ -1486,8 +1501,9 @@
       let totalAssets = 0;
       let totalLiabilities = 0;
       appData.accounts.forEach(acc => {
-        if (acc.group === 'debt') totalLiabilities += Math.abs(Number(acc.balance) || 0);
-        else totalAssets += Number(acc.balance) || 0;
+        const bal = Number(acc.balance) || 0;
+        if (acc.group === 'debt') totalLiabilities += bal;
+        else totalAssets += bal;
       });
       const netWorth = totalAssets - totalLiabilities;
 
@@ -1497,15 +1513,14 @@
                   - mTxs.filter(t => t.type === 'expense').reduce((s, t) => s + (Number(t.amount) || 0), 0);
 
       const nwEl = document.getElementById('acc-net-worth');
-      nwEl.textContent = fmt(netWorth);
+      nwEl.textContent = (netWorth < 0 ? '-' : '') + fmt(Math.abs(netWorth));
       nwEl.className = 'text-3xl font-bold mt-1 ' + (netWorth >= 0 ? 'income-text' : 'expense-text');
-      document.getElementById('acc-total-assets').textContent = fmt(totalAssets);
-      document.getElementById('acc-total-liabilities').textContent = fmt(totalLiabilities);
+      document.getElementById('acc-total-assets').textContent = (totalAssets < 0 ? '-' : '') + fmt(Math.abs(totalAssets));
+      document.getElementById('acc-total-liabilities').textContent = fmt(Math.max(0, totalLiabilities));
       const flowEl = document.getElementById('acc-month-flow');
-      flowEl.textContent = fmt(mFlow);
+      flowEl.textContent = (mFlow < 0 ? '-' : '') + fmt(Math.abs(mFlow));
       flowEl.className = 'text-sm font-bold mt-0.5 ' + (mFlow >= 0 ? 'income-text' : 'expense-text');
 
-      // 現金與銀行合併為同一個分組，不再獨立出「現金」卡片
       const groups = [
         { key: 'bank', label: '現金與銀行' },
         { key: 'ewallet', label: '電子支付' },
@@ -1523,7 +1538,27 @@
 
         let rowsHtml = items.map(acc => {
           const badge = getBankBadge(acc.name);
-          const val = Math.abs(Number(acc.balance) || 0);
+          const rawBal = Number(acc.balance) || 0;
+          const absVal = Math.abs(rawBal);
+          let displayAmount = '';
+          let amountColorClass = '';
+
+          if (isDebt) {
+            if (rawBal > 0) {
+              displayAmount = '-' + fmt(absVal);
+              amountColorClass = 'expense-text';
+            } else if (rawBal < 0) {
+              displayAmount = '+' + fmt(absVal) + ' (溢繳)';
+              amountColorClass = 'income-text';
+            } else {
+              displayAmount = '$0';
+              amountColorClass = 'income-text';
+            }
+          } else {
+            displayAmount = (rawBal < 0 ? '-' : '') + fmt(absVal);
+            amountColorClass = rawBal < 0 ? 'expense-text' : 'income-text';
+          }
+
           return `
             <div data-sort-key="${acc.id}" onclick="if(!isDraggingItem) openEditAccount('${acc.id}')" class="sortable-item flex items-center justify-between py-2.5 px-2.5 bg-white hover:bg-[#FAF7F5] rounded-2xl cursor-pointer gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -1536,8 +1571,8 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-xs font-bold ${isDebt && val > 0 ? 'expense-text' : 'income-text'}">
-                  ${isDebt && val > 0 ? '-' : ''}${fmt(val)}
+                <span class="text-xs font-bold ${amountColorClass}">
+                  ${displayAmount}
                 </span>
                 <button type="button" onclick="event.stopPropagation(); confirmDeleteAccount('${acc.id}', '${acc.name.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg text-[#B8A6A9] hover:text-[#1E9E63] hover:bg-emerald-50 transition" title="刪除帳戶">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -1547,13 +1582,20 @@
           `;
         }).join('');
 
+        const groupDisplay = isDebt
+          ? (groupSum > 0 ? '-' + fmt(groupSum) : fmt(Math.abs(groupSum)))
+          : ((groupSum < 0 ? '-' : '') + fmt(Math.abs(groupSum)));
+        const groupColor = isDebt
+          ? (groupSum > 0 ? 'expense-text' : 'income-text')
+          : (groupSum < 0 ? 'expense-text' : 'income-text');
+
         const cardEl = document.createElement('div');
         cardEl.className = 'soft-card rounded-3xl p-3.5';
         cardEl.innerHTML = `
           <div class="flex items-center justify-between px-2 pb-2 mb-1 border-b border-[#F3E4E6]">
             <span class="text-xs font-bold text-[#6E424A]">${g.label}</span>
-            <span class="text-xs font-bold ${isDebt ? 'expense-text' : 'income-text'}">
-              ${isDebt && groupSum > 0 ? '-' : ''}${fmt(Math.abs(groupSum))}
+            <span class="text-xs font-bold ${groupColor}">
+              ${groupDisplay}
             </span>
           </div>
           <div class="acc-sortable-group divide-y divide-[#FAF7F5]">${rowsHtml}</div>
@@ -1585,19 +1627,19 @@
       document.getElementById('edit-acc-id').value = acc.id;
       document.getElementById('edit-acc-title').textContent = `編輯「${acc.name}」`;
       document.getElementById('edit-acc-name').value = acc.name;
-      document.getElementById('edit-acc-balance').value = Math.abs(acc.balance);
-      document.getElementById('edit-acc-balance-label').textContent = acc.group === 'debt' ? '目前欠款金額（輸入正數）' : '目前餘額';
+      document.getElementById('edit-acc-balance').value = acc.balance;
+      document.getElementById('edit-acc-balance-label').textContent = acc.group === 'debt' ? '目前欠款金額（正數代表待繳欠款）' : '目前餘額';
       document.getElementById('modal-edit-account').classList.remove('hidden');
     }
 
     function saveAccountEdit() {
       const id = document.getElementById('edit-acc-id').value;
       const newName = document.getElementById('edit-acc-name').value.trim();
-      const newVal = Math.abs(parseFloat(document.getElementById('edit-acc-balance').value) || 0);
+      const newVal = parseFloat(document.getElementById('edit-acc-balance').value) || 0;
       const acc = appData.accounts.find(a => a.id === id);
       if (acc && newName) {
         acc.name = newName;
-        acc.balance = newVal;
+        acc.balance = acc.group === 'debt' ? Math.abs(newVal) : newVal;
         saveData();
         showToast('帳戶已更新');
       }
@@ -1629,7 +1671,8 @@
     function createNewAccount() {
       const group = document.getElementById('new-acc-group').value;
       const name = document.getElementById('new-acc-name').value.trim();
-      const balance = Math.abs(parseFloat(document.getElementById('new-acc-balance').value) || 0);
+      const rawBal = parseFloat(document.getElementById('new-acc-balance').value) || 0;
+      const balance = group === 'debt' ? Math.abs(rawBal) : rawBal;
       if (!name) return showToast('請輸入帳戶名稱！');
       appData.accounts.push({ id: 'acc_' + Date.now(), group, name, balance });
       saveData();
@@ -1652,12 +1695,7 @@
       if (!amount || amount <= 0) return showToast('請輸入有效金額');
       if (fromId === toId) return showToast('轉出與轉入帳戶不能相同');
 
-      const fromAcc = appData.accounts.find(a => a.id === fromId);
-      const toAcc = appData.accounts.find(a => a.id === toId);
-      if (fromAcc) fromAcc.balance = fromAcc.group === 'debt' ? fromAcc.balance + amount : fromAcc.balance - amount;
-      if (toAcc) toAcc.balance = toAcc.group === 'debt' ? Math.max(0, toAcc.balance - amount) : toAcc.balance + amount;
-
-      appData.transactions.unshift({
+      const newTx = {
         id: 'tx_' + Date.now(),
         type: 'transfer',
         date: TODAY_ISO,
@@ -1665,17 +1703,19 @@
         fromAccountId: fromId,
         toAccountId: toId,
         note
-      });
+      };
+      applyTxBalanceEffect(newTx);
+      appData.transactions.unshift(newTx);
       saveData();
       closeModal('modal-transfer');
-      showToast('轉帳紀錄已儲存 ♡');
+      showToast('轉帳 / 繳卡費已更新雙方帳戶餘額 ♡');
     }
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
 
-    // ==================== 記一筆與類別管理 ====================
+    // ==================== 記一筆與類別管理（含點擊標籤改字） ====================
     function setTxType(type) {
       currentTxType = type;
       ['expense', 'income', 'transfer'].forEach(t => {
@@ -1768,14 +1808,18 @@
         const fromId = document.getElementById('tx-from-account').value;
         const toId = document.getElementById('tx-to-account').value;
         if (fromId === toId) return showToast('轉出與轉入帳戶不能相同！');
-        const fromAcc = appData.accounts.find(a => a.id === fromId);
-        const toAcc = appData.accounts.find(a => a.id === toId);
-        if (fromAcc) fromAcc.balance = fromAcc.group === 'debt' ? fromAcc.balance + amount : fromAcc.balance - amount;
-        if (toAcc) toAcc.balance = toAcc.group === 'debt' ? Math.max(0, toAcc.balance - amount) : toAcc.balance + amount;
 
-        appData.transactions.unshift({
-          id: 'tx_' + Date.now(), type: 'transfer', date, amount, fromAccountId: fromId, toAccountId: toId, note
-        });
+        const newTx = {
+          id: 'tx_' + Date.now(),
+          type: 'transfer',
+          date,
+          amount,
+          fromAccountId: fromId,
+          toAccountId: toId,
+          note
+        };
+        applyTxBalanceEffect(newTx);
+        appData.transactions.unshift(newTx);
       } else {
         let category = document.getElementById('tx-category').value;
         if (category === '__CUSTOM__') {
@@ -1804,18 +1848,18 @@
         const customMem = document.getElementById('tx-member-custom').value.trim();
         if (member.includes('自填') && customMem) member = customMem;
 
-        const acc = appData.accounts.find(a => a.id === accountId);
-        if (acc) {
-          if (currentTxType === 'expense') {
-            acc.balance = acc.group === 'debt' ? acc.balance + amount : acc.balance - amount;
-          } else {
-            acc.balance = acc.group === 'debt' ? Math.max(0, acc.balance - amount) : acc.balance + amount;
-          }
-        }
-
-        appData.transactions.unshift({
-          id: 'tx_' + Date.now(), type: currentTxType, date, amount, category, accountId, member, note
-        });
+        const newTx = {
+          id: 'tx_' + Date.now(),
+          type: currentTxType,
+          date,
+          amount,
+          category,
+          accountId,
+          member,
+          note
+        };
+        applyTxBalanceEffect(newTx);
+        appData.transactions.unshift(newTx);
       }
 
       document.getElementById('tx-amount').value = '';
@@ -1835,21 +1879,7 @@
       if (idx === -1) return;
       const tx = appData.transactions[idx];
 
-      if (tx.type === 'transfer') {
-        const fromAcc = appData.accounts.find(a => a.id === tx.fromAccountId);
-        const toAcc = appData.accounts.find(a => a.id === tx.toAccountId);
-        if (fromAcc) fromAcc.balance = fromAcc.group === 'debt' ? Math.max(0, fromAcc.balance - tx.amount) : fromAcc.balance + tx.amount;
-        if (toAcc) toAcc.balance = toAcc.group === 'debt' ? toAcc.balance + tx.amount : toAcc.balance - tx.amount;
-      } else {
-        const acc = appData.accounts.find(a => a.id === tx.accountId);
-        if (acc) {
-          if (tx.type === 'expense') {
-            acc.balance = acc.group === 'debt' ? Math.max(0, acc.balance - tx.amount) : acc.balance + tx.amount;
-          } else {
-            acc.balance = acc.group === 'debt' ? acc.balance + tx.amount : acc.balance - tx.amount;
-          }
-        }
-      }
+      revertTxBalanceEffect(tx);
       appData.transactions.splice(idx, 1);
       saveData();
       showToast('已刪除紀錄並回推餘額');
@@ -1867,12 +1897,17 @@
       }
     }
 
+    function escapeHtmlAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function renderManageLists() {
       const expContainer = document.getElementById('manage-expense-tags');
       expContainer.innerHTML = appData.expenseCategories.map((c, idx) => `
-        <span data-sort-key="${c}" class="sortable-item inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] pl-3 pr-1.5 py-1 rounded-full text-[11px] cursor-grab">
+        <span data-sort-key="${escapeHtmlAttr(c)}" onclick="if(!isDraggingItem) openRenameTagModal('expense', ${idx})" class="sortable-item inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] hover:border-[#8C5861] pl-3 pr-1.5 py-1 rounded-full text-[11px] cursor-pointer transition" title="輕點修改名稱">
           <span class="font-medium text-[#4A3B3E]">${c}</span>
-          <button type="button" onclick="removeCategoryItem('expense', ${idx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除類別">×</button>
+          <i data-lucide="pencil" class="w-2.5 h-2.5 text-[#9A888B]"></i>
+          <button type="button" onclick="event.stopPropagation(); removeCategoryItem('expense', ${idx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除類別">×</button>
         </span>
       `).join('');
 
@@ -1883,12 +1918,16 @@
 
       const incContainer = document.getElementById('manage-income-tags');
       const cleanIncList = appData.incomeCategories.filter(c => !c.includes('其他（自填）'));
-      incContainer.innerHTML = cleanIncList.map((c, idx) => `
-        <span data-sort-key="${c}" class="sortable-item inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] pl-3 pr-1.5 py-1 rounded-full text-[11px] cursor-grab">
-          <span class="font-medium text-[#4A3B3E]">${c}</span>
-          <button type="button" onclick="removeCategoryItem('income', ${idx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除類別">×</button>
-        </span>
-      `).join('');
+      incContainer.innerHTML = cleanIncList.map((c) => {
+        const realIdx = appData.incomeCategories.indexOf(c);
+        return `
+          <span data-sort-key="${escapeHtmlAttr(c)}" onclick="if(!isDraggingItem) openRenameTagModal('income', ${realIdx})" class="sortable-item inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] hover:border-[#8C5861] pl-3 pr-1.5 py-1 rounded-full text-[11px] cursor-pointer transition" title="輕點修改名稱">
+            <span class="font-medium text-[#4A3B3E]">${c}</span>
+            <i data-lucide="pencil" class="w-2.5 h-2.5 text-[#9A888B]"></i>
+            <button type="button" onclick="event.stopPropagation(); removeCategoryItem('income', ${realIdx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除類別">×</button>
+          </span>
+        `;
+      }).join('');
 
       initLongPressSortable(incContainer, (newOrder) => {
         appData.incomeCategories = newOrder;
@@ -1896,13 +1935,107 @@
       });
 
       document.getElementById('manage-member-tags').innerHTML = appData.members.map((m, idx) => `
-        <span class="inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] pl-2.5 pr-1.5 py-1 rounded-full text-[11px]">
+        <span onclick="openRenameTagModal('member', ${idx})" class="inline-flex items-center gap-1.5 bg-[#FAF7F5] border border-[#E6D2D5] hover:border-[#8C5861] pl-2.5 pr-1.5 py-1 rounded-full text-[11px] cursor-pointer transition" title="輕點修改名稱">
           <span>${m}</span>
-          <button type="button" onclick="removeMemberItem(${idx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除成員">×</button>
+          <i data-lucide="pencil" class="w-2.5 h-2.5 text-[#9A888B]"></i>
+          <button type="button" onclick="event.stopPropagation(); removeMemberItem(${idx})" class="w-4 h-4 rounded-full bg-[#EFE0E2] text-[#6E424A] hover:bg-[#1E9E63] hover:text-white flex items-center justify-center text-[11px] leading-none transition" title="刪除成員">×</button>
         </span>
       `).join('');
 
       lucide.createIcons();
+    }
+
+    // ==================== 輕點標籤改字邏輯（同步更新歷史明細與預算） ====================
+    function openRenameTagModal(type, idx) {
+      let currentName = '';
+      let titleText = '修改名稱';
+      if (type === 'expense') {
+        currentName = appData.expenseCategories[idx];
+        titleText = '修改支出類別名稱';
+      } else if (type === 'income') {
+        currentName = appData.incomeCategories[idx];
+        titleText = '修改收入類別名稱';
+      } else if (type === 'member') {
+        currentName = appData.members[idx];
+        titleText = '修改成員名稱';
+      }
+      if (currentName === undefined) return;
+
+      document.getElementById('rename-tag-title').textContent = titleText;
+      document.getElementById('rename-tag-type').value = type;
+      document.getElementById('rename-tag-index').value = idx;
+      document.getElementById('rename-tag-old-val').value = currentName;
+
+      const inputEl = document.getElementById('rename-tag-input');
+      inputEl.value = currentName;
+      document.getElementById('modal-rename-tag').classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => {
+        inputEl.focus();
+        inputEl.select();
+      }, 50);
+    }
+
+    function saveTagRename() {
+      const type = document.getElementById('rename-tag-type').value;
+      const idx = parseInt(document.getElementById('rename-tag-index').value, 10);
+      const oldVal = document.getElementById('rename-tag-old-val').value;
+      const newVal = document.getElementById('rename-tag-input').value.trim();
+
+      if (!newVal) return showToast('名稱不能為空！');
+      if (newVal === oldVal) {
+        closeModal('modal-rename-tag');
+        return;
+      }
+
+      if (type === 'expense') {
+        if (appData.expenseCategories.includes(newVal)) {
+          return showToast('已經有相同名稱的支出類別囉！');
+        }
+        appData.expenseCategories[idx] = newVal;
+
+        // 同步更新薪資分配預算中的鍵名
+        if (appData.budgetPlan && appData.budgetPlan.livingAllocations && appData.budgetPlan.livingAllocations[oldVal] !== undefined) {
+          const prevBudget = appData.budgetPlan.livingAllocations[oldVal];
+          delete appData.budgetPlan.livingAllocations[oldVal];
+          appData.budgetPlan.livingAllocations[newVal] = prevBudget;
+        }
+
+        // 同步更新所有歷史支出明細中的類別名稱
+        appData.transactions.forEach(tx => {
+          if (tx.type === 'expense' && tx.category === oldVal) {
+            tx.category = newVal;
+          }
+        });
+      } else if (type === 'income') {
+        if (appData.incomeCategories.includes(newVal)) {
+          return showToast('已經有相同名稱的收入類別囉！');
+        }
+        appData.incomeCategories[idx] = newVal;
+
+        // 同步更新所有歷史收入明細中的類別名稱
+        appData.transactions.forEach(tx => {
+          if (tx.type === 'income' && tx.category === oldVal) {
+            tx.category = newVal;
+          }
+        });
+      } else if (type === 'member') {
+        if (appData.members.includes(newVal)) {
+          return showToast('已經有相同名稱的成員囉！');
+        }
+        appData.members[idx] = newVal;
+
+        // 同步更新所有歷史明細中的成員名稱
+        appData.transactions.forEach(tx => {
+          if (tx.member === oldVal) {
+            tx.member = newVal;
+          }
+        });
+      }
+
+      saveData();
+      closeModal('modal-rename-tag');
+      showToast(`已改名為「${newVal}」並同步更新 ♡`);
     }
 
     function addCategoryItem(type) {
@@ -2137,7 +2270,7 @@
         return `
           <div class="flex items-center justify-between gap-2 bg-[#FAF7F5] px-3 py-2 rounded-2xl border border-[#F3E4E6] w-full">
             <span class="text-xs font-medium text-[#4A3B3E] truncate min-w-0 flex-1">${cat}</span>
-            <input type="number" value="${val}" oninput="updateLivingAlloc('${cat}', this.value)" placeholder="0" class="w-24 shrink-0 input-soft rounded-xl px-2.5 py-1 text-xs text-right font-bold text-[#4A3B3E]" />
+            <input type="number" value="${val}" oninput="updateLivingAlloc('${cat.replace(/'/g, "\\'")}', this.value)" placeholder="0" class="w-24 shrink-0 input-soft rounded-xl px-2.5 py-1 text-xs text-right font-bold text-[#4A3B3E]" />
           </div>
         `;
       }).join('');
